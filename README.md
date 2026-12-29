@@ -27,10 +27,5 @@ A web puzzle game inspired by Simon Tatham's *Inertia*, built with plain HTML, C
   - Slight per-node overhead for computing the upper bound and sorting candidate moves.
   - In worst-case boards where all gems are unreachable or tied, pruning may be minimal.
 
----
-
-Run the unit tests with Node.js (v18+):
-
-```bash
-node --test tests/engine.test.mjs
+ 
 ```
