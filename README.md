@@ -1,4 +1,4 @@
-# Vector Drift — DAA Case Study (Review 1)
+# Vector Drift — DAA Case Study
 
 A web puzzle game inspired by Simon Tatham's *Inertia*, built with plain HTML, CSS, and JavaScript (ES modules) with zero frameworks.
 
