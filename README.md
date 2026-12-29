@@ -28,4 +28,3 @@ A web puzzle game inspired by Simon Tatham's *Inertia*, built with plain HTML, C
   - In worst-case boards where all gems are unreachable or tied, pruning may be minimal.
 
  
-```
