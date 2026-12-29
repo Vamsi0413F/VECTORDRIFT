@@ -26,5 +26,3 @@ A web puzzle game inspired by Simon Tatham's *Inertia*, built with plain HTML, C
 - **Demerits:**
   - Slight per-node overhead for computing the upper bound and sorting candidate moves.
   - In worst-case boards where all gems are unreachable or tied, pruning may be minimal.
-
- 
