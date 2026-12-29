@@ -1,21 +1,6 @@
-# Vector Drift — DAA Case Study
+# Vector Drift — DAA Case Study (Review 1)
 
 A web puzzle game inspired by Simon Tatham's *Inertia*, built with plain HTML, CSS, and JavaScript (ES modules) with zero frameworks.
-
-## Project Structure
-
-- `index.html` — Main UI layout
-- `css/styles.css` — Styling and smooth ball slide transitions
-- `js/engine.js` — Pure game rules shared by UI and all solvers
-- `js/levels.js` — 3 hand-made 10×8 (cols × rows) levels (Easy, Minefield, Boost-Pad Traps)
-- `js/solvers/backtracking.js` — Pure Backtracking solver
-- `js/solvers/branchAndBound.js` — Branch and Bound solver
-- `js/solvers/registry.js` — Solver registry for future reviews
-- `js/worker.js` — Web Worker for non-blocking solver execution
-- `js/main.js` — UI controller
-- `tests/engine.test.mjs` — Unit tests (`node --test`)
-
----
 
 ## Algorithms Explained
 
@@ -43,14 +28,6 @@ A web puzzle game inspired by Simon Tatham's *Inertia*, built with plain HTML, C
   - In worst-case boards where all gems are unreachable or tied, pruning may be minimal.
 
 ---
-
-## Running Locally & Testing
-
-Start a local static server from the `vector-drift` directory:
-
-```bash
-npx serve .
-```
 
 Run the unit tests with Node.js (v18+):
 
