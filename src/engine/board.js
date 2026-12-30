@@ -1,5 +1,6 @@
-// Board parsing, cell types, and validation.
+// Board cell types, legend parsing, and grid validation.
 
+// Freeze CELL so game code cannot accidentally rename a cell type.
 export const CELL = Object.freeze({
   EMPTY: 'EMPTY',
   WALL: 'WALL',
@@ -9,39 +10,74 @@ export const CELL = Object.freeze({
   BOOST: 'BOOST',
 });
 
-const SIMPLE_CELLS = {
-  '.': CELL.EMPTY,
-  '#': CELL.WALL,
-  O: CELL.STOP,
-  M: CELL.MINE,
-};
-
-const GEM_VALUES = {
-  1: 1,
-  3: 3,
-  5: 5,
-};
-
-const BOOST_DIRS = {
-  a: 0,
-  b: 1,
-  c: 2,
-  d: 3,
-  e: 4,
-  f: 5,
-  g: 6,
-  h: 7,
-};
+const BOOST_CHARS = 'abcdefgh';
 
 export function cellFromChar(ch) {
-  if (Object.hasOwn(SIMPLE_CELLS, ch)) {
-    return { type: SIMPLE_CELLS[ch] };
+  if (ch === '.') return { type: CELL.EMPTY };
+  if (ch === '#') return { type: CELL.WALL };
+  if (ch === 'O') return { type: CELL.STOP };
+  if (ch === 'M') return { type: CELL.MINE };
+
+  if (ch === '1' || ch === '3' || ch === '5') {
+    return { type: CELL.GEM, value: Number(ch) };
   }
-  if (Object.hasOwn(GEM_VALUES, ch)) {
-    return { type: CELL.GEM, value: GEM_VALUES[ch] };
+
+  const boostDir = BOOST_CHARS.indexOf(ch);
+  if (boostDir !== -1) {
+    return { type: CELL.BOOST, dir: boostDir };
   }
-  if (Object.hasOwn(BOOST_DIRS, ch)) {
-    return { type: CELL.BOOST, dir: BOOST_DIRS[ch] };
-  }
+
   throw new Error(`Unknown board cell character: ${JSON.stringify(ch)}`);
+}
+
+function parseRow(row, rowIndex, expectedWidth) {
+  if (typeof row !== 'string') {
+    throw new TypeError(`Row ${rowIndex} must be a string`);
+  }
+  if (row.length === 0) {
+    throw new Error(`Row ${rowIndex} must not be empty`);
+  }
+  if (row.length !== expectedWidth) {
+    throw new Error(
+      `Row ${rowIndex} has length ${row.length}, expected ${expectedWidth}`
+    );
+  }
+
+  const parsedRow = [];
+  for (let col = 0; col < row.length; col += 1) {
+    const ch = row[col];
+    try {
+      parsedRow.push(cellFromChar(ch));
+    } catch (err) {
+      throw new Error(
+        `Invalid character ${JSON.stringify(ch)} at row ${rowIndex}, col ${col}`
+      );
+    }
+  }
+  return parsedRow;
+}
+
+export function parseBoard(rows) {
+  if (!Array.isArray(rows)) {
+    throw new TypeError('Board rows must be an array');
+  }
+  if (rows.length === 0) {
+    throw new Error('Board must have at least one row');
+  }
+  if (typeof rows[0] !== 'string') {
+    throw new TypeError('Row 0 must be a string');
+  }
+  if (rows[0].length === 0) {
+    throw new Error('Row 0 must not be empty');
+  }
+
+  const height = rows.length;
+  const width = rows[0].length;
+  const cells = [];
+
+  for (let r = 0; r < height; r += 1) {
+    cells.push(parseRow(rows[r], r, width));
+  }
+
+  return { height, width, cells };
 }
