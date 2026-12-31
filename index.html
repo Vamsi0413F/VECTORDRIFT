@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vector Drift — DAA Case Study</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Large Centre Board Column -->
+    <main class="board-column">
+      <!-- Top Player Bar: Solver & Optimal Score -->
+      <div class="player-bar top-bar">
+        <div class="player-info">
+          <span class="avatar solver-avatar">AI</span>
+          <div>
+            <div class="player-name">Solver</div>
+            <div id="solver-status" class="player-sub">Ready</div>
+          </div>
+        </div>
+        <div class="clock-box">
+          <span class="clock-label">Optimal</span>
+          <span id="optimal-value" class="clock-value">—</span>
+        </div>
+      </div>
+
+      <!-- 10x8 Chess-Style Board -->
+      <div id="board-wrapper" class="board-wrapper">
+        <div id="board" class="board" aria-label="Game board"></div>
+        <svg id="overlay-svg" class="overlay-svg" aria-hidden="true"></svg>
+        <div id="effects-layer" class="effects-layer" aria-hidden="true"></div>
+        <div id="ball" class="ball" aria-hidden="true"></div>
+      </div>
+
+      <!-- Bottom Player Bar: You, Your Score & Moves Left -->
+      <div class="player-bar bottom-bar">
+        <div class="player-info">
+          <span class="avatar you-avatar">YOU</span>
+          <div>
+            <div class="player-name">You</div>
+            <div class="player-sub">Score: <strong id="score-value">0</strong></div>
+          </div>
+        </div>
+        
+        <div class="clock-box moves-clock">
+          <span class="clock-label">Moves</span>
+          <span id="moves-value" class="clock-value">7</span>
+        </div>
+      </div>
+    </main>
+
+    <aside class="right-panel">
+      <div class="brand"><h1>Vector Drift</h1><span class="subtitle">DAA Review 1</span></div>
+      <nav class="tabs"><button type="button" class="tab active" data-tab="play">Play</button><button type="button" class="tab" data-tab="controls">Controls</button><button type="button" class="tab" data-tab="legend">Legend</button></nav>
+      <div class="tab-page" id="tab-play">
+        <div class="sidebar-group">
+        <label for="level-select">Level</label>
+        <select id="level-select"></select>
+        <p id="level-desc" class="level-desc"></p>
