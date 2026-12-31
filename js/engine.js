@@ -1,0 +1,87 @@
+/**
+ * Vector Drift - Pure Game Engine
+ * Shared by the UI and all solvers.
+ */
+
+export const CELL = {
+  EMPTY: 'empty',
+  WALL: 'wall',
+  STOP: 'stop',
+  GEM: 'gem',
+  MINE: 'mine',
+  BOOST: 'boost',
+};
+
+// 8 directions: N, NE, E, SE, S, SW, W, NW
+export const DIRECTIONS = [
+  { id: 0, name: 'N',  dr: -1, dc:  0, arrow: '↑', numpad: '8' },
+  { id: 1, name: 'NE', dr: -1, dc:  1, arrow: '↗', numpad: '9' },
+  { id: 2, name: 'E',  dr:  0, dc:  1, arrow: '→', numpad: '6' },
+  { id: 3, name: 'SE', dr:  1, dc:  1, arrow: '↘', numpad: '3' },
+  { id: 4, name: 'S',  dr:  1, dc:  0, arrow: '↓', numpad: '2' },
+  { id: 5, name: 'SW', dr:  1, dc: -1, arrow: '↙', numpad: '1' },
+  { id: 6, name: 'W',  dr:  0, dc: -1, arrow: '←', numpad: '4' },
+  { id: 7, name: 'NW', dr: -1, dc: -1, arrow: '↖', numpad: '7' },
+];
+
+/**
+ * Creates a fresh game state from a level definition.
+ * @param {object} level
+ * @returns {object} state
+ */
+export function createGameState(level) {
+  const rows = level.rows ?? level.size ?? 8;
+  const cols = level.cols ?? level.size ?? 10;
+  const grid = level.grid.map(row =>
+    row.map(cell => ({ ...cell }))
+  );
+
+  let totalGemValue = 0;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (grid[r][c].type === CELL.GEM) {
+        totalGemValue += grid[r][c].value;
+      }
+    }
+  }
+
+  return {
+    rows,
+    cols,
+    grid,
+    ball: { r: level.start.r, c: level.start.c },
+    movesLeft: level.maxMoves ?? 7,
+    maxMoves: level.maxMoves ?? 7,
+    score: 0,
+    totalGemValue,
+    collectedKeys: new Set(),
+    history: [],
+  };
+}
+
+/**
+ * Clones a game state (used when passing state to workers or snapshots).
+ */
+export function cloneState(state) {
+  return {
+    rows: state.rows,
+    cols: state.cols,
+    grid: state.grid.map(row => row.map(cell => ({ ...cell }))),
+    ball: { r: state.ball.r, c: state.ball.c },
+    movesLeft: state.movesLeft,
+    maxMoves: state.maxMoves,
+    score: state.score,
+    totalGemValue: state.totalGemValue,
+    collectedKeys: new Set(state.collectedKeys),
+    history: state.history.map(h => ({
+      ...h,
+      ball: { ...h.ball },
+      collectedNow: [...h.collectedNow],
+    })),
+  };
+}
+
+/**
+ * Simulates a slide in `dirIndex` without mutating `state`.
+ * Returns { valid, path, endBall, gainedScore, collectedNow, hitMine, moveCost }.
+ */
