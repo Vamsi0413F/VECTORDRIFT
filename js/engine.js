@@ -85,3 +85,94 @@ export function cloneState(state) {
  * Simulates a slide in `dirIndex` without mutating `state`.
  * Returns { valid, path, endBall, gainedScore, collectedNow, hitMine, moveCost }.
  */
+export function simulateSlide(state, dirIndex) {
+  if (state.movesLeft <= 0) {
+    return { valid: false };
+  }
+
+  const { rows, cols, grid, ball, collectedKeys } = state;
+  let r = ball.r;
+  let c = ball.c;
+  let dir = dirIndex;
+
+  const path = [{ r, c }];
+  const visitedBoostStates = new Set();
+  const collectedNow = [];
+  const collectedNowSet = new Set();
+  let gainedScore = 0;
+  let hitMine = false;
+
+  while (true) {
+    const { dr, dc } = DIRECTIONS[dir];
+    const nr = r + dr;
+    const nc = c + dc;
+
+    // Outside grid or wall -> stop before it
+    if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) {
+      break;
+    }
+    const nextCell = grid[nr][nc];
+    if (nextCell.type === CELL.WALL) {
+      break;
+    }
+
+    // Move into (nr, nc)
+    r = nr;
+    c = nc;
+    path.push({ r, c });
+
+    // Collect gem if present and not already collected
+    if (nextCell.type === CELL.GEM) {
+      const key = `${r},${c}`;
+      if (!collectedKeys.has(key) && !collectedNowSet.has(key)) {
+        collectedNowSet.add(key);
+        collectedNow.push(key);
+        gainedScore += nextCell.value;
+      }
+    }
+
+    // Stop square -> end slide
+    if (nextCell.type === CELL.STOP) {
+      break;
+    }
+
+    // Mine -> end slide, extra 2 moves
+    if (nextCell.type === CELL.MINE) {
+      hitMine = true;
+      break;
+    }
+
+    // Boost pad -> change direction immediately; if (r, c, dir) repeats, end slide
+    if (nextCell.type === CELL.BOOST) {
+      dir = nextCell.dir;
+      const boostKey = `${r},${c},${dir}`;
+      if (visitedBoostStates.has(boostKey)) {
+        break;
+      }
+      visitedBoostStates.add(boostKey);
+    }
+  }
+
+  // A direction that does not move the ball is invalid
+  if (r === ball.r && c === ball.c) {
+    return { valid: false };
+  }
+
+  const moveCost = hitMine ? 3 : 1;
+
+  return {
+    valid: true,
+    dirIndex,
+    path,
+    endBall: { r, c },
+    gainedScore,
+    collectedNow,
+    hitMine,
+    moveCost,
+  };
+}
+
+/**
+ * Applies a simulated move (or dirIndex) to `state` in-place and pushes to history.
+ * Returns the simulation result, or null if invalid.
+ */
