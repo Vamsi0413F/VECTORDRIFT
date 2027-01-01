@@ -176,3 +176,73 @@ export function simulateSlide(state, dirIndex) {
  * Applies a simulated move (or dirIndex) to `state` in-place and pushes to history.
  * Returns the simulation result, or null if invalid.
  */
+export function applyMove(state, dirIndexOrSim) {
+  const sim = typeof dirIndexOrSim === 'number'
+    ? simulateSlide(state, dirIndexOrSim)
+    : dirIndexOrSim;
+
+  if (!sim || !sim.valid) return null;
+
+  state.history.push({
+    ball: { r: state.ball.r, c: state.ball.c },
+    movesLeft: state.movesLeft,
+    score: state.score,
+    collectedNow: sim.collectedNow,
+  });
+
+  state.ball.r = sim.endBall.r;
+  state.ball.c = sim.endBall.c;
+  state.score += sim.gainedScore;
+  state.movesLeft = Math.max(0, state.movesLeft - sim.moveCost);
+
+  for (const key of sim.collectedNow) {
+    state.collectedKeys.add(key);
+  }
+
+  return sim;
+}
+
+/**
+ * Undoes the last move in-place. Returns true if undone, false if history is empty.
+ */
+export function undoMove(state) {
+  if (state.history.length === 0) return false;
+  const prev = state.history.pop();
+  state.ball.r = prev.ball.r;
+  state.ball.c = prev.ball.c;
+  state.movesLeft = prev.movesLeft;
+  state.score = prev.score;
+  for (const key of prev.collectedNow) {
+    state.collectedKeys.delete(key);
+  }
+  return true;
+}
+
+/**
+ * Returns all valid move simulations from the current state.
+ */
+export function getValidMoves(state) {
+  if (state.movesLeft <= 0) return [];
+  const moves = [];
+  for (let d = 0; d < 8; d++) {
+    const sim = simulateSlide(state, d);
+    if (sim.valid) {
+      moves.push(sim);
+    }
+  }
+  return moves;
+}
+
+/**
+ * Returns the total value of uncollected gems remaining on the board.
+ */
+export function getRemainingGemValue(state) {
+  let collectedValue = 0;
+  for (const key of state.collectedKeys) {
+    const [rStr, cStr] = key.split(',');
+    const r = Number(rStr);
+    const c = Number(cStr);
+    collectedValue += state.grid[r][c].value;
+  }
+  return state.totalGemValue - collectedValue;
+}
